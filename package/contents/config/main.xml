@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <!-- Hardware settings -->
+        <entry name="networkInterface" type="String">
+            <label>Network interface for traffic monitoring</label>
+            <default>enx7685b23ef5f6</default>
+        </entry>
+        <entry name="atPort" type="String">
+            <label>AT command serial port</label>
+            <default>/dev/ttyUSB2</default>
+        </entry>
+
+        <!-- Refresh settings -->
+        <entry name="signalRefreshInterval" type="Int">
+            <label>Signal refresh interval in milliseconds</label>
+            <default>5000</default>
+        </entry>
+        <entry name="showSpeedGraph" type="Bool">
+            <label>Show speed history graph</label>
+            <default>true</default>
+        </entry>
+
+        <!-- Monthly reset -->
+        <entry name="monthlyResetDay" type="Int">
+            <label>Day of month to reset monthly usage counter (1-28)</label>
+            <default>1</default>
+        </entry>
+
+        <!-- Persisted usage data (stored as strings to avoid 32-bit overflow) -->
+        <entry name="usageSavedDate" type="String">
+            <label>Date of last usage save (yyyy-MM-dd)</label>
+            <default></default>
+        </entry>
+        <entry name="usageSavedMonth" type="String">
+            <label>Month of last usage save (yyyy-MM)</label>
+            <default></default>
+        </entry>
+        <entry name="usageRxToday" type="String">
+            <label>RX bytes today</label>
+            <default>0</default>
+        </entry>
+        <entry name="usageTxToday" type="String">
+            <label>TX bytes today</label>
+            <default>0</default>
+        </entry>
+        <entry name="usageRxMonth" type="String">
+            <label>RX bytes this month</label>
+            <default>0</default>
+        </entry>
+        <entry name="usageTxMonth" type="String">
+            <label>TX bytes this month</label>
+            <default>0</default>
+        </entry>
+
+        <!-- Panel / Taskbar settings -->
+        <entry name="panelShowSignal" type="Bool">
+            <label>Show signal strength in panel</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelShowSpeed" type="Bool">
+            <label>Show realtime speed in panel</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelShowUsage" type="Bool">
+            <label>Show traffic usage in panel</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelOrientation" type="Int">
+            <label>Panel items layout orientation (0=Auto, 1=Horizontal, 2=Vertical)</label>
+            <default>0</default>
+        </entry>
+        <entry name="panelSpeedFormat" type="String">
+            <label>Panel speed text format string</label>
+            <default>▲ $(tx)  ▼ $(rx)</default>
+        </entry>
+        <entry name="panelUsageFormat" type="String">
+            <label>Panel usage text format string</label>
+            <default>▲ $(today_tx) ▼ $(today_rx)</default>
+        </entry>
+        <entry name="panelSpeedLayout" type="Int">
+            <label>Panel speed internal layout (0=Single Line, 1=Double Line)</label>
+            <default>1</default>
+        </entry>
+        <entry name="panelUsageLayout" type="Int">
+            <label>Panel usage internal layout (0=Single Line, 1=Double Line)</label>
+            <default>1</default>
+        </entry>
+        <entry name="panelUsageType" type="Int">
+            <label>Panel usage data type (0=Today, 1=Month, 2=Session)</label>
+            <default>0</default>
+        </entry>
+        <entry name="panelCustomSignalColors" type="Bool">
+            <label>Use custom colors for panel signal bars</label>
+            <default>false</default>
+        </entry>
+        <entry name="panelColorGood" type="String">
+            <label>Good signal bar color</label>
+            <default>#2ed573</default>
+        </entry>
+        <entry name="panelColorFair" type="String">
+            <label>Fair signal bar color</label>
+            <default>#ffd32a</default>
+        </entry>
+        <entry name="panelColorPoor" type="String">
+            <label>Poor signal bar color</label>
+            <default>#ff4757</default>
+        </entry>
+        <entry name="panelColorMuted" type="String">
+            <label>Muted/Inactive bar color</label>
+            <default>#8b949e</default>
+        </entry>
+        <entry name="panelTextColorMode" type="Int">
+            <label>Panel text color mode (0=System Theme, 1=Custom Color)</label>
+            <default>0</default>
+        </entry>
+        <entry name="panelTextColor" type="String">
+            <label>Custom panel text color</label>
+            <default>#e6edf3</default>
+        </entry>
+        <entry name="panelCustomWidth" type="Bool">
+            <label>Use custom minimum width for panel item</label>
+            <default>false</default>
+        </entry>
+        <entry name="panelWidthValue" type="Int">
+            <label>Custom panel minimum width in pixels</label>
+            <default>180</default>
+        </entry>
+        <entry name="panelFixedWidth" type="Bool">
+            <label>Fix section widths for speed and usage to prevent horizontal layout jumping</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelSpeedWidth" type="Int">
+            <label>Fixed width for speed section in pixels</label>
+            <default>75</default>
+        </entry>
+        <entry name="panelUsageWidth" type="Int">
+            <label>Fixed width for usage section in pixels</label>
+            <default>75</default>
+        </entry>
+        <entry name="panelCustomHeight" type="Bool">
+            <label>Use custom minimum height for panel item (useful for vertical panels)</label>
+            <default>false</default>
+        </entry>
+        <entry name="panelHeightValue" type="Int">
+            <label>Custom panel minimum height in pixels</label>
+            <default>120</default>
+        </entry>
+        <entry name="panelCustomArrowColors" type="Bool">
+            <label>Use custom colors for TX/RX arrows</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelColorTx" type="String">
+            <label>TX (Upload) arrow color</label>
+            <default>#9f9f9f</default>
+        </entry>
+        <entry name="panelColorRx" type="String">
+            <label>RX (Download) arrow color</label>
+            <default>#00d4aa</default>
+        </entry>
+        <entry name="panelSpeedAlign" type="Int">
+            <label>Text alignment for speed section (0=Left, 1=Center, 2=Right)</label>
+            <default>2</default>
+        </entry>
+        <entry name="panelUsageAlign" type="Int">
+            <label>Text alignment for usage section (0=Left, 1=Center, 2=Right)</label>
+            <default>0</default>
+        </entry>
+
+        <!-- Display & Font size settings -->
+        <entry name="panelFontSize" type="Int">
+            <label>Panel text font size in points</label>
+            <default>10</default>
+        </entry>
+        <entry name="panelBarWidth" type="Int">
+            <label>Panel signal bar width in pixels</label>
+            <default>4</default>
+        </entry>
+        <entry name="panelBarHeight" type="Int">
+            <label>Panel signal bar max height in pixels</label>
+            <default>18</default>
+        </entry>
+        <entry name="panelSpacing" type="Int">
+            <label>Panel items spacing in pixels</label>
+            <default>11</default>
+        </entry>
+        <entry name="fullHeaderFontSize" type="Int">
+            <label>Full representation header font size in points</label>
+            <default>15</default>
+        </entry>
+        <entry name="fullCardTitleFontSize" type="Int">
+            <label>Full representation card title font size in points</label>
+            <default>13</default>
+        </entry>
+        <entry name="fullBodyFontSize" type="Int">
+            <label>Full representation body text font size in points</label>
+            <default>11</default>
+        </entry>
+        <entry name="fullSpeedValueFontSize" type="Int">
+            <label>Full representation big speed text font size in points</label>
+            <default>22</default>
+        </entry>
+        <entry name="fullMetricBarHeight" type="Int">
+            <label>Full representation signal metric progress bar height in pixels</label>
+            <default>6</default>
+        </entry>
+        <entry name="fullSpeedGraphHeight" type="Int">
+            <label>Full representation speed graph height in pixels</label>
+            <default>80</default>
+        </entry>
+        <entry name="fullThemeStyle" type="Int">
+            <label>Full representation theme style (0=Dark, 1=Light)</label>
+            <default>0</default>
+        </entry>
+        <entry name="fullBgOpacity" type="Int">
+            <label>Full representation background opacity in percent (0-100)</label>
+            <default>25</default>
+        </entry>
+        <entry name="fullShowBorder" type="Bool">
+            <label>Show outer and card borders in full representation</label>
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

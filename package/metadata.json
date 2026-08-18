@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "xing2387"}],
+        "Category": "Network",
+        "Description": "Monitor Quectel EM06-E LTE modem signal strength and network speed",
+        "Description[zh_CN]": "监控 Quectel EM06-E LTE 模块信号强度与网络速度",
+        "EnabledByDefault": true,
+        "Icon": "network-modem",
+        "Id": "org.kde.em06signalmonitor",
+        "License": "GPL-2.0+",
+        "Name": "EM06 Signal Monitor",
+        "Name[zh_CN]": "EM06 信号监控",
+        "Version": "1.0.0",
+        "Website": ""
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
