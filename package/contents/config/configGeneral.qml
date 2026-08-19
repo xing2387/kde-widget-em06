@@ -68,8 +68,16 @@ Kirigami.FormLayout {
     TextField {
         id: ifaceField
         Kirigami.FormData.label: i18n("网络接口名:")
-        placeholderText: "enx7685b23ef5f6"
+        placeholderText: "auto"
         Layout.minimumWidth: 240
+    }
+
+    Label {
+        Kirigami.FormData.label: ""
+        text: i18n("填入 auto 将自动识别当前默认上网网卡（推荐），解决 4G 模组重启更改接口名的问题。")
+        wrapMode: Text.WordWrap
+        font.italic: true
+        opacity: 0.7
     }
 
     TextField {
@@ -77,6 +85,22 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18n("AT 串口:")
         placeholderText: "/dev/ttyUSB2"
         Layout.minimumWidth: 240
+    }
+
+    Label {
+        Kirigami.FormData.label: ""
+        text: i18n("📌 ttyUSB 串口识别说明：\n" +
+                   "移远 EM06 模组接入后通常生成 4 个串口 (/dev/ttyUSB0~3):\n" +
+                   "  • ttyUSB0: DIAG/DM 诊断调试端口\n" +
+                   "  • ttyUSB1: NMEA GPS 定位数据端口\n" +
+                   "  • ttyUSB2: AT 指令交互端口 (默认推荐，Widget 使用此端口)\n" +
+                   "  • ttyUSB3: PPP 拨号连接端口\n\n" +
+                   "验证端口响应测试 (在终端运行):\n" +
+                   "python3 -c \"import serial; s=serial.Serial('/dev/ttyUSB2',115200,timeout=1); s.write(b'AT\\r\\n'); print(s.read(100).decode())\"")
+        wrapMode: Text.WordWrap
+        font.italic: true
+        opacity: 0.8
+        Layout.maximumWidth: 380
     }
 
     // ── Refresh ─────────────────────────────────────────────────

@@ -7,8 +7,8 @@
     <group name="General">
         <!-- Hardware settings -->
         <entry name="networkInterface" type="String">
-            <label>Network interface for traffic monitoring</label>
-            <default>enx7685b23ef5f6</default>
+            <label>Network interface for traffic monitoring (set to auto for automatic detection)</label>
+            <default>auto</default>
         </entry>
         <entry name="atPort" type="String">
             <label>AT command serial port</label>

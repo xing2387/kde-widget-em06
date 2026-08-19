@@ -63,6 +63,10 @@ Item {
     property real rxMonth: 0
     property real txMonth: 0
 
+    property string activeIface:  ""
+    property string defaultIface: "none"
+    property string modemStatus:  "MODEM_ACTIVE"
+
     // Panel orientation helper: 0=Auto, 1=Horizontal, 2=Vertical
     readonly property bool isPanelVertical: plasmoid.configuration.panelOrientation === 2 ||
         (plasmoid.configuration.panelOrientation === 0 && plasmoid.formFactor === Plasmoid.Vertical)
@@ -181,10 +185,13 @@ Item {
     //  Startup
     // ════════════════════════════════════════════════════════════
     property string scriptPath: ""
+    property string speedScriptPath: ""
 
     Component.onCompleted: {
         scriptPath = Qt.resolvedUrl("../scripts/get_signal.py")
                        .toString().replace("file://", "")
+        speedScriptPath = Qt.resolvedUrl("../scripts/get_speed.py")
+                           .toString().replace("file://", "")
         _initUsage()
         signalTimer.triggered()
         speedTimer.triggered()
@@ -255,6 +262,13 @@ Item {
         }
     }
 
+    Plasmoid.toolTipMainText: "EM06 4G 信号与流量监控"
+    Plasmoid.toolTipSubText: root.modemStatus === "MODEM_ACTIVE"
+                             ? ("4G 接口: " + (root.activeIface && root.activeIface !== "none" ? root.activeIface : "就绪") + " | RSRP: " + (root.rsrp > -999 ? root.rsrp + " dBm" : "查询中"))
+                             : (root.modemStatus === "NO_MODEM"
+                                ? ("未检测到 4G 模组网卡 (auto 出口网卡: " + root.defaultIface + "，已暂停统计)")
+                                : ("非 4G 上网 (auto 出口网卡: " + root.defaultIface + "，4G 接口: " + root.activeIface + "，已暂停统计)"))
+
     // ════════════════════════════════════════════════════════════
     //  DataSource – network speed
     // ════════════════════════════════════════════════════════════
@@ -266,32 +280,45 @@ Item {
             disconnectSource(src)
             var out = (d["stdout"] || "").trim()
             if (!out) return
-            var lines = out.split("\n")
-            if (lines.length < 2) return
-            var newRx = parseFloat(lines[0]) || 0
-            var newTx = parseFloat(lines[1]) || 0
-            if (root.rxBytes < 0) {
+            try {
+                var info = JSON.parse(out)
+                var newRx = info.rx_bytes || 0
+                var newTx = info.tx_bytes || 0
+                root.activeIface  = info.target_iface || ""
+                root.modemStatus  = info.status || "NO_MODEM"
+                root.defaultIface = info.default_iface || "none"
+
+                if (root.modemStatus !== "MODEM_ACTIVE") {
+                    root.rxSpeed = 0
+                    root.txSpeed = 0
+                    root.rxBytes = -1
+                    root.txBytes = -1
+                    return
+                }
+
+                if (root.rxBytes < 0) {
+                    root.rxBytes = newRx; root.txBytes = newTx
+                    root.rxSessionStart = newRx; root.txSessionStart = newTx
+                    return
+                }
+                var dRx = Math.max(0, newRx - root.rxBytes)
+                var dTx = Math.max(0, newTx - root.txBytes)
+                root.rxSpeed = dRx; root.txSpeed = dTx
+                root.rxToday += dRx; root.txToday += dTx
+                root.rxMonth += dRx; root.txMonth += dTx
+                root.rxSession = newRx - root.rxSessionStart
+                root.txSession = newTx - root.txSessionStart
                 root.rxBytes = newRx; root.txBytes = newTx
-                root.rxSessionStart = newRx; root.txSessionStart = newTx
-                return
-            }
-            var dRx = Math.max(0, newRx - root.rxBytes)
-            var dTx = Math.max(0, newTx - root.txBytes)
-            root.rxSpeed = dRx; root.txSpeed = dTx
-            root.rxToday += dRx; root.txToday += dTx
-            root.rxMonth += dRx; root.txMonth += dTx
-            root.rxSession = newRx - root.rxSessionStart
-            root.txSession = newTx - root.txSessionStart
-            root.rxBytes = newRx; root.txBytes = newTx
-            plasmoid.configuration.usageRxToday = root.rxToday.toString()
-            plasmoid.configuration.usageTxToday = root.txToday.toString()
-            plasmoid.configuration.usageRxMonth = root.rxMonth.toString()
-            plasmoid.configuration.usageTxMonth = root.txMonth.toString()
-            var rh = root.rxHistory.slice(); rh.push(dRx)
-            var th = root.txHistory.slice(); th.push(dTx)
-            if (rh.length > root.maxHistory) rh.shift()
-            if (th.length > root.maxHistory) th.shift()
-            root.rxHistory = rh; root.txHistory = th
+                plasmoid.configuration.usageRxToday = root.rxToday.toString()
+                plasmoid.configuration.usageTxToday = root.txToday.toString()
+                plasmoid.configuration.usageRxMonth = root.rxMonth.toString()
+                plasmoid.configuration.usageTxMonth = root.txMonth.toString()
+                var rh = root.rxHistory.slice(); rh.push(dRx)
+                var th = root.txHistory.slice(); th.push(dTx)
+                if (rh.length > root.maxHistory) rh.shift()
+                if (th.length > root.maxHistory) th.shift()
+                root.rxHistory = rh; root.txHistory = th
+            } catch(e) {}
         }
     }
 
@@ -299,10 +326,9 @@ Item {
         id: speedTimer
         interval: 1000; running: true; repeat: true
         onTriggered: {
-            var iface = plasmoid.configuration.networkInterface
-            speedDS.connectSource(
-                "cat /sys/class/net/" + iface + "/statistics/rx_bytes " +
-                    "/sys/class/net/" + iface + "/statistics/tx_bytes")
+            if (!root.speedScriptPath) return
+            var iface = plasmoid.configuration.networkInterface || "auto"
+            speedDS.connectSource("python3 " + root.speedScriptPath + " " + iface)
         }
     }
 
@@ -608,6 +634,36 @@ Item {
                     }
                 }
 
+                // 4G Modem & Routing Status Banner
+                Rectangle {
+                    visible: root.modemStatus !== "MODEM_ACTIVE"
+                    width: parent.width - 24
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    height: visible ? 32 : 0
+                    radius: 6
+                    color: root.modemStatus === "NO_MODEM" ? Qt.rgba(1, 0.27, 0.34, 0.15) : Qt.rgba(1, 0.58, 0, 0.15)
+                    border.color: root.modemStatus === "NO_MODEM" ? root.cPoor : root.cAmber
+                    border.width: 1
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Text {
+                            text: root.modemStatus === "NO_MODEM" ? "⚠" : "ℹ"
+                            color: root.modemStatus === "NO_MODEM" ? root.cPoor : root.cAmber
+                            font.pixelSize: plasmoid.configuration.fullBodyFontSize
+                        }
+                        Text {
+                            text: root.modemStatus === "NO_MODEM"
+                                  ? ("未检测到 4G 模组网卡 (auto 检测到默认出口: " + root.defaultIface + "，已暂停流量统计)")
+                                  : ("非 4G 上网 (auto 检测到默认出口网卡: " + root.defaultIface + "，4G 流量已暂停统计)")
+                            color: root.modemStatus === "NO_MODEM" ? root.cPoor : root.cAmber
+                            font.pixelSize: Math.max(9, plasmoid.configuration.fullBodyFontSize - 1)
+                            font.bold: true
+                        }
+                    }
+                }
+
                 Item { width: 1; height: 8 }
 
                 // ── Signal Quality Card ──────────────────────────
@@ -686,7 +742,9 @@ Item {
                             Text { text: "实时网速"; color: root.cText; font.pixelSize: plasmoid.configuration.fullCardTitleFontSize; font.bold: true; anchors.verticalCenter: parent.verticalCenter }
                             Item { width: 4 }
                             Text {
-                                text: plasmoid.configuration.networkInterface
+                                text: plasmoid.configuration.networkInterface === "auto"
+                                      ? (root.activeIface ? root.activeIface + " (auto)" : "auto")
+                                      : plasmoid.configuration.networkInterface
                                 color: root.cMuted; font.pixelSize: Math.max(8, plasmoid.configuration.fullBodyFontSize - 1); font.family: "monospace"
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideMiddle
